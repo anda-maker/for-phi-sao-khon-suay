@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lilies for you</title>
+<style>
+*{box-sizing:border-box}body{background:#000;margin:0;height:100svh;display:grid;place-items:center;color:#ffdee2}
+main{width:min(100vw,71svh);position:relative}canvas,svg{display:block;width:100%;overflow:visible}
+button{cursor:pointer;border:none;background:none;padding:0;color:inherit;position:absolute;left:40%;width:20%;top:81%;animation:float 3s infinite ease-in-out}
+button svg{filter:drop-shadow(0 4px 14px #e7577866)}
+small{display:block;font:italic clamp(15px,2.4svh,21px) Georgia;margin-top:10px}
+dialog{border:0;border-radius:7px;text-align:center;color:#75283d;background:#fff4ee;padding:34px 27px;width:min(86vw,385px);outline:1px solid #ce946f;outline-offset:-9px;font:italic 26px/1.45 Georgia}dialog::backdrop{background:#10050bbd;backdrop-filter:blur(5px)}
+dialog button{position:static;width:100%;font:16px Georgia;animation:none}p{margin:14px auto 22px;text-wrap:balance}
+.bloom,dialog[open]{animation:grow 1.5s both}.star{animation:shine 3s infinite alternate}
+@keyframes grow{from{opacity:0;scale:.25}to{opacity:1;scale:1}}dialog[open]{animation-duration:.45s}
+@keyframes shine{from{opacity:.18}to{opacity:1}}@keyframes float{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><main>
+<canvas width="1000" height="1400" tabindex="0" role="button" aria-label="Replay ASCII lily bloom" style="cursor:pointer"></canvas><script>const flowers=[[255, 90, 57, 12, "75321b", "ffa677", "fff2cd", 1.75], [168, 142, 78, -12, "8e651f", "ffecc9", "ffffef", 1.95], [358, 139, 68, 19, "785121", "eed63a", "fff483", 1.82], [115, 240, 85, 14, "833309", "ffc719", "fff173", 2.15], [388, 241, 83, -19, "580a31", "cc235b", "ff8aa9", 2.28], [247, 185, 105, 30, "560016", "f51236", "ff6266", 2.08], [107, 395, 78, -15, "763b0d", "ffd31b", "fff586", 2.62], [388, 412, 72, 19, "47001b", "c80a26", "ff5750", 2.82], [181, 318, 108, 9, "7f1141", "fa5ab3", "ffb5ed", 2.47], [325, 326, 113, 18, "74952d", "fff4e4", "fffafa", 2.65], [242, 419, 111, -13, "953e27", "ffbf91", "fff1cf", 3.03]]</script><button id="mail" aria-label="Open letter"><svg viewBox="0 0 130 84"><rect width="130" height="84" rx="5" fill="#e6af9f"/><path d="M0 0L65 56 130 0M0 84L65 30 130 84" fill="#ffded0"/><path d="M0 0H130L72 47Q65 53 58 47Z" fill="#fff4e4" stroke="#d4a397"/><circle cx="65" cy="46" r="15" fill="#a92749" stroke="#d67573" stroke-width="3"/><path d="M65 54C44 40 62 35 65 43C68 35 86 40 65 54" fill="#ffdfb9"/></svg></button></main>
+<dialog id="note">♡<p>hai phi sao khon suay na kub</p><form method="dialog"><button>Close</button></form></dialog>
+<script>document.querySelector('#mail').onclick=()=>document.querySelector('#note').showModal();
+const cv=document.querySelector('canvas'),ctx=cv.getContext('2d');let g=ctx;
+const mask=cv.cloneNode(),m=mask.getContext('2d');
+let seed=491;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+m.fillStyle='rgba(255,255,255,.29)';m.fillRect(0,0,1000,1400);m.font='bold 10px monospace';
+const chars='@#%&M8WX$0=:~+=*/';
+for(let y=0;y<1400;y+=8)for(let x=0;x<1000;x+=5){
+ m.fillStyle='rgba(255,255,255,'+(.86+.14*rand())+')';
+ m.fillText(chars[Math.floor(rand()*chars.length)],x,y+7)
+}
+const stars=Array.from({length:165},()=>[rand()*500,rand()*625,rand()*8]);
+const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+function stroke(path,color,w,target=g){
+ target.lineWidth=w;target.strokeStyle=color;target.stroke(new Path2D(path))
+}
+function leaf(x,y,a,len,width,light){
+ g.save();g.translate(x,y);g.rotate(a);g.scale(len/100,width/10);
+ const grad=g.createLinearGradient(0,-10,0,8);
+ ['#1e541c',light,'#428c30','#183f19'].forEach((v,i)=>grad.addColorStop(i/3,v));
+ g.fillStyle=grad;g.fill(new Path2D('M0 0Q40 -24 100 5Q60 0 38 7Q10 10 0 0'));
+ stroke('M0 0Q44 -9 99 5','#a6d769',1.4);g.restore()
+}
+// Render petal textures once. Each bloom reuses its six shaded petals.
+const petals=flowers.map(([x,y,R,angle,base,mid,tip])=>Array.from({length:6},(_,k)=>{
+ const pic=document.createElement('canvas');pic.width=144;pic.height=224;
+ g=pic.getContext('2d');g.setTransform(2,0,0,2,72,212);
+ const grad=g.createLinearGradient(0,0,0,-100);
+ grad.addColorStop(0,'#'+base);grad.addColorStop(.58,'#'+mid);grad.addColorStop(1,'#'+tip);
+ let shape=new Path2D('M0 3C-19 -18 -38 -43 -22 -71Q-15 -86 4 -101C9 -84 32 -63 25 -42Q21 -22 0 3');
+ g.fillStyle=grad;g.fill(shape);g.clip(shape);
+ let shade=g.createLinearGradient(-27,0,27,0);
+ ['#30000e95','#ffffff28','#39041788','#ffffff19','#3401159c'].forEach((v,j)=>shade.addColorStop(j/4,v));
+ g.fillStyle=shade;g.fillRect(-35,-105,70,110);
+ for(let j=-8;j<=8;j++)stroke('M0 0 Q'+j*4+' -52 4 -101',j%2?'#ffefdf50':'#410a1840',.85);
+ g.fillStyle='#3e00158a';
+ for(let j=0;j<48;j++)g.fillRect(17*Math.sin(j*34+k)*Math.cos(j*5),-15-(j*17%48),1.8,2.3);
+ g=ctx;return pic
+}));
+function lily(f,i,t,h){
+ const [x,y,R,angle,base,mid,tip,delay]=f;
+ const age=t-2.08-(delay-1.75)*1.87;
+ const b=ease(age/2.46),r=R/100*(.84+.16*b)*h;
+ g.save();g.translate(x,y);g.scale(r,r);
+ g.rotate((1-b)*(x-250)/270+b*angle*Math.PI/180);
+ // Project the six petals from a closed cup into a radial bloom.
+ for(let k of [0,1,5,2,4,3]){
+ let phi=k*Math.PI/3+.11;
+ let q=ease((age-(k%2)*.21-.04*Math.cos(k+i))/2.16);
+ let spread=Math.sin(q*1.571),lift=Math.cos(q*1.571);
+ let X=Math.sin(phi)*(.135*lift+spread),Y=-.68*lift-Math.cos(phi)*spread;
+ let w=.52+.48*q,L=.94+.08*Math.cos(13*i+k*4);
+ g.save();
+ g.transform(w*(lift+Math.cos(phi)*spread),w*Math.sin(phi)*spread,-X*L,-Y*L,0,0);
+ g.drawImage(petals[i][k],-36,-106,72,112);g.restore()
+ }
+ if(b<1){
+ g.globalAlpha=1-b;
+ for(let side of [-1,1]){
+ g.save();g.scale(side,1);g.fillStyle='#659836';
+ g.fill(new Path2D('M0 1 Q18 -8 19 -40 Q10 -15 0 1'));g.restore()
+ }
+ g.globalAlpha=1
+ }
+ const center=ease((b-.28)/.68);
+ if(center>0){
+ g.scale(center,center);
+ for(let j=-3;j<3;j++){
+ let X=6*j+4,Y=-19-13*Math.cos(j*5+i);
+ stroke('M0 0 Q'+X*.4+' -14 '+X+' '+Y,'#ffdf8f',1.55);
+ g.fillStyle=i===9?'#994425':'#ffd584';g.beginPath();g.ellipse(X,Y,3.6,1.7,j,0,7);g.fill()
+ }}
+ g.restore()
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let start=performance.now(),frame;
+const stems=cv.cloneNode(),bg=stems.getContext('2d');
+function grow(t,i){return ease((t+.17-i*.018)/1.42)}
+// Bend each stem from its fixed base, with a delayed response at the tip.
+function wind(t,i,x,y){
+ const strength=reduced?0:ease((t-4.5)/2.3);
+ const height=(605-y)/550, phase=t-(x-250)*.0024-height*.32;
+ const gust=Math.sin(phase*1.39)+.36*Math.sin(phase*2.32+.8)+.23*Math.sin(phase*.67);
+ const flex=Math.sin(phase*2.05+i*2.4);
+ const dx=strength*height*(15*gust+5*flex);
+ return [dx,-dx*(x-250)/575+strength*height*1.6*Math.sin(phase*2+i),strength*(.043*gust+.032*flex)]
+}
+function prepare(t){
+ g=bg;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,500,700);
+ const buds=[[202,62],[310,65],[99,160],[407,151]];
+ [...flowers,...buds].forEach(([x,y],i)=>{
+ let h=grow(t,i);
+ const [dx,dy,tilt]=wind(t,i,x,y);
+ x+=dx;y+=dy;
+ g.save();g.translate(0,605);g.translate(250,0);g.scale(.25+.75*h,h);g.translate(-250,0);g.translate(0,-605);
+ let foot=215+i*5;
+ stroke('M'+foot+' 605 Q'+(foot+(x-foot)*.18+dx*.22)+' '+(y+115)+' '+x+' '+y,'#58923d',5);
+ stroke('M'+foot+' 605 Q'+(foot+(x-foot)*.18+dx*.22)+' '+(y+115)+' '+x+' '+y,'#c1e277',1.6);
+ if(i>=11)leaf(x,y+4,-1.57+(x-250)/440+tilt,47,14,i===12?'#e93259':'#a8b949');
+ g.restore()
+ });
+ for(let j=0;j<32;j++){
+ let dir=j%2?1:-1,h=ease((t-.01*j)/1.28);
+ const [dx,dy,tilt]=wind(t,j,250+dir*80,587-j*8);
+ leaf(250+dir*(j%7)*6+dx*.3,587-j*8+dy*.4,(dir>0?-.14-j%6*.23:3.28+j%6*.21)+tilt*(.62+j*.024),(66+47*Math.cos(j*7)+j%3*15)*h,10+j%6,j%3?'#83d856':'#bce976')
+ }
+ g=ctx;
+}
+function draw(now){
+ let t=reduced?9:(now-start)/1000;
+ if(!reduced)frame=requestAnimationFrame(draw);
+ prepare(t);
+ g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,500,700);
+ g.drawImage(stems,0,0,500,700);
+ g.save();
+ flowers.forEach((f,i)=>{
+ let h=grow(t,i),x=f[0],y=f[1];
+ g.save();g.translate((250-x)*.75*(1-h),(605-y)*(1-h));
+ const [dx,dy,tilt]=wind(t,i,x,y);
+ g.translate(x+dx,y+dy);g.rotate(tilt);g.translate(-x,-y);
+ lily(f,i,t,ease((h-.13)/.87));g.restore()
+ });
+ g.restore();g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0,500,700);g.globalCompositeOperation='source-over';
+ g.font='6px monospace';
+ for(let [x,y,a] of stars){g.fillStyle='rgba(255,235,204,'+(.33+.27*Math.sin(t*2+a))+')';g.fillText(a>7?'+':'.',x,y)}
+}
+function replay(){cancelAnimationFrame(frame);start=performance.now();draw(start)}
+cv.onclick=replay;cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();replay()}};replay()
+</script></html>
